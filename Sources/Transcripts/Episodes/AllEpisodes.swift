@@ -391,5 +391,6 @@ extension Episode {
     .ep386_notifications,
     .ep387_notifications,
     .ep388_notifications,
+    .ep389_notifications,
   ]
 }
