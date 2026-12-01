@@ -52,8 +52,12 @@ extension Episode.Collection.Section {
       """#,
     coreLessons: [
       .init(episode: .ep385_notifications),
+      .init(episode: .ep386_notifications),
+      .init(episode: .ep387_notifications),
+      .init(episode: .ep388_notifications),
+      .init(episode: .ep389_notifications),
     ],
-    isFinished: false,
+    isFinished: true,
     isHidden: false,
     related: [],
     title: "Designing for Isolation: Notifications",
