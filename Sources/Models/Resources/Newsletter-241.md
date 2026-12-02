@@ -38,7 +38,7 @@ fails. Over 3,000 of the compiler's own test files are [written in this style][s
 asserting on more than 30,000 expected errors, but it is a tool designed for the compiler's test
 suite, not for testing our own libraries.
 
-[swift-verify-test]: https://github.com/swiftlang/swift/blob/main/test/Constraints/diagnostics.swift
+[swift-verify-test]: https://github.com/swiftlang/swift/tree/main/test/Constraints
 
 ## The solution
 
