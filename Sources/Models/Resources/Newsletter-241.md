@@ -23,20 +23,20 @@ Some of the most important guarantees a library makes are enforced by the compil
 These guarantees are also the easiest to break. Test suites can only test code that actually 
 compiles, and so it's not possible to test code that you expect to _not_ compile. It's easy to
 accidentally loosen a generic constraint, drop an `@available` attribute, or refactor a macro,
-and accidentally regress one of the guarantees your library provides.
+and accidentally regress one of the guarantees your APIs provide.
 
 This kind of testing is so important that even the Swift compiler has special support for it. Its
 test suite is full of intentionally invalid code that is compiled in a special `-verify` mode,
 where each line is annotated with a comment describing the diagnostic it is expected to produce:
 
 ```swift
-i.missingMember() // expected-error{{value of type 'Int' has no member 'missingMember'}}
+i.missing() // expected-error{{value of type 'Int' has no member 'missing'}}
 ```
 
 If the compiler emits a diagnostic that was not expected, or fails to emit one that was, the test
 fails. Over 3,000 of the compiler's own test files are [written in this style][swift-verify-test],
 asserting on more than 30,000 expected errors, but it is a tool designed for the compiler's test
-suite, not for testing our own libraries.
+suite, not for testing our own code.
 
 [swift-verify-test]: https://github.com/swiftlang/swift/tree/main/test/Constraints
 
@@ -77,20 +77,21 @@ import Testing
     let x = 1
     let y = x + "!"
               ˄
-              ╰─ error: binary operator '+' cannot be applied to operands of type 'Int' and 'String'
-              ╰─ note: overloads for '+' exist with these partially matching parameter lists: (Int, Int), (String, String)
+              ╰─ error: binary operator '+' cannot be applied to operands of type
+                 'Int' and 'String'
+              ╰─ note: overloads for '+' exist with these partially matching
+                 parameter lists: (Int, Int), (String, String)
     """
   }
 }
 ```
 
-Diagnostics are rendered inline, pointing to where the problem is, and so the snapshot reads
-similarly to how diagnostics are shown in Xcode. Future runs of this same test will require that
-the exact same diagnostic be produced, and if it ever changes the test will fail with a diff
-of what changed.
+Diagnostics are rendered inline, pointing to where the problem is, so the snapshot reads similarly
+to how diagnostics are shown in Xcode. Future runs of this same test will require that the exact
+same diagnostic be produced, and if it ever changes the test will fail with a diff of what changed.
 
-This is all powered by our [InlineSnapshotTesting] library, the same tool that powers
-our popular [MacroTesting] library.
+This is all powered by our [InlineSnapshotTesting] library, the same tool that powers our popular
+[MacroTesting] library.
 
 [InlineSnapshotTesting]: https://github.com/pointfreeco/swift-snapshot-testing
 [MacroTesting]: https://github.com/pointfreeco/swift-macro-testing
@@ -98,7 +99,7 @@ our popular [MacroTesting] library.
 ## Testing your library
 
 The real power comes from testing your own APIs. Any module your test target depends on can be
-imported inside a snippet, with no extra configuration. For example, our [StructuredQueries]
+imported inside a snippet with no extra configuration. For example, our [StructuredQueries]
 library makes `==` unavailable inside query builders in order to steer people toward `eq`, and
 this test proves that this works the way we expect:
 
@@ -120,7 +121,8 @@ this test proves that this works the way we expect:
     }
     let _ = Reminder.where { $0.id == 1 }
                                    ˄
-                                   ╰─ error: '==' is unavailable: Use 'eq' (or 'is') instead.
+                                   ╰─ error: '==' is unavailable: Use 'eq'
+                                      (or 'is') instead.
     """
   }
 }
@@ -196,8 +198,7 @@ await assertCompilation(
 .package(url: "https://github.com/pointfreeco/swift-compilation-testing", from: "0.1.0")
 ```
 
-And then add the product to a test target, alongside the library whose diagnostics you want to
-test:
+And then add the product to a test target, alongside the library whose diagnostics you want to test:
 
 ```swift
 .testTarget(
