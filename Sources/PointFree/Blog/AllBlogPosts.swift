@@ -257,5 +257,6 @@ extension BlogPost {
     .post0238_CyberMonday,
     .post0239_CyberMonday,
     .post0240_CyberMonday,
+    .post0241_compilationTestingRelease,
   ]
 }
