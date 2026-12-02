@@ -25,6 +25,21 @@ compiles, and so it's not possible to test code that you expect to _not_ compile
 accidentally loosen a generic constraint, drop an `@available` attribute, or refactor a macro,
 and accidentally regress one of the guarantees your library provides.
 
+This kind of testing is so important that even the Swift compiler has special support for it. Its
+test suite is full of intentionally invalid code that is compiled in a special `-verify` mode,
+where each line is annotated with a comment describing the diagnostic it is expected to produce:
+
+```swift
+i.missingMember() // expected-error{{value of type 'Int' has no member 'missingMember'}}
+```
+
+If the compiler emits a diagnostic that was not expected, or fails to emit one that was, the test
+fails. Over 3,000 of the compiler's own test files are [written in this style][swift-verify-test],
+asserting on more than 30,000 expected errors, but it is a tool designed for the compiler's test
+suite, not for testing our own libraries.
+
+[swift-verify-test]: https://github.com/swiftlang/swift/blob/main/test/Constraints/diagnostics.swift
+
 ## The solution
 
 CompilationTesting allows you to assert that a snippet of Swift code does _not_ compile. Use
