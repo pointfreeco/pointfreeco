@@ -2,7 +2,7 @@ We are excited to announce that [CompilationTesting] has officially graduated fr
 and is now available for everyone to use as version **0.1**.
 
 CompilationTesting lets you write unit tests for Swift code that should _not_ compile. You hand it
-a snippet of Swift source, it invokes the compiler, and it snapshots the errors, warnings, notes,
+a snippet of Swift source, it invokes the compiler, and it snapshots any errors, warnings, notes,
 and fix-its directly into your test file. Thanks to the feedback from our [Max members] over the
 past six weeks, it is now ready for wider use.
 
@@ -27,7 +27,7 @@ and accidentally regress one of the guarantees your APIs provide.
 
 This kind of testing is so important that even the Swift compiler has special support for it. Its
 test suite is full of intentionally invalid code that is compiled in a special `-verify` mode,
-where each line is annotated with a comment describing the diagnostic it is expected to produce:
+in which each line is annotated with a comment describing the diagnostic it is expected to produce:
 
 ```swift
 i.missing() // expected-error{{value of type 'Int' has no member 'missing'}}
@@ -42,8 +42,8 @@ suite, not for testing our own code.
 
 ## The solution
 
-CompilationTesting allows you to assert that a snippet of Swift code does _not_ compile. Use
-the `assertCompilation` function with a string of source code:
+CompilationTesting allows you to assert that a snippet of Swift code does _not_ compile. Use the
+`assertCompilation` function with a string of source code:
 
 ```swift
 import CompilationTesting
@@ -86,9 +86,9 @@ import Testing
 }
 ```
 
-Diagnostics are rendered inline, pointing to where the problem is, so the snapshot reads similarly
-to how diagnostics are shown in Xcode. Future runs of this same test will require that the exact
-same diagnostic be produced, and if it ever changes the test will fail with a diff of what changed.
+Diagnostics are rendered inline, pointing to where the problem is, in a way that reads similarly to
+how diagnostics are shown in Xcode. Future runs of this same test will require that the exact same
+diagnostic be produced, and if it ever changes the test will fail with a diff of what changed.
 
 This is all powered by our [InlineSnapshotTesting] library, the same tool that powers our popular
 [MacroTesting] library.
@@ -128,18 +128,18 @@ this test proves that this works the way we expect:
 }
 ```
 
-This test confirms that the unavailable diagnostic is emitted, and `assertCompilation` even
-loads the `@Table` macro plugin to make it possible to compile this code. You can even write
-compilation tests for libraries that use C targets and dynamic libraries.
+This test confirms that the unavailable diagnostic is emitted, and `assertCompilation` even loads
+the `@Table` macro plugin to make it possible to compile this code. You can even write compilation
+tests for libraries that use C targets and dynamic libraries.
 
 [StructuredQueries]: https://github.com/pointfreeco/swift-structured-queries
 
 ## Controlling the compiler
 
-It's also possible to customize how the source provided is compiled with Swift, including 
-the Swift language mode, default actor isolation, strict concurrency level, and upcoming
-or experimental features. For example, sending a non-sendable class is an error in Swift 6 language 
-mode, which can be tested like so:
+It's also possible to customize how the source provided is compiled with Swift, including the Swift
+language mode, default actor isolation, strict concurrency level, and upcoming or experimental
+features. For example, sending a non-sendable class is an error in Swift 6 language mode, which can
+be tested like so:
 
 ```swift:1
 await assertCompilation(flags: [.languageMode(.v6)]) {
@@ -195,7 +195,10 @@ await assertCompilation(
 [CompilationTesting] 0.1 is available now for everyone! To add it to a Swift package:
 
 ```swift
-.package(url: "https://github.com/pointfreeco/swift-compilation-testing", from: "0.1.0")
+.package(
+  url: "https://github.com/pointfreeco/swift-compilation-testing",
+  from: "0.1.0"
+)
 ```
 
 And then add the product to a test target, alongside the library whose diagnostics you want to test:
