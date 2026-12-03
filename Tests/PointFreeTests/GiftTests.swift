@@ -435,6 +435,71 @@ class GiftTests: TestCase {
   }
 
   @MainActor
+  func testGiftRedeem_Subscriber_YearlyMaxCreditsFullAmount() async throws {
+    let user = User.owner
+    var credit: Cents<Int>?
+    var stripeSubscriptionId: Stripe.Subscription.ID?
+
+    await withDependencies {
+      $0.database.fetchGift = { _ in
+        update(.unfulfilled) {
+          $0.monthsFree = 12
+          $0.plan = .max
+        }
+      }
+      $0.database.fetchEnterpriseAccountForSubscription = { _ in throw unit }
+      $0.database.fetchSubscriptionById = { _ in .mock }
+      $0.database.fetchSubscriptionByOwnerId = { _ in .mock }
+      $0.database.fetchUserById = { _ in user }
+      $0.database.sawUser = { _ in }
+      $0.database.updateGift = { _, id in
+        stripeSubscriptionId = id
+        return .fulfilled
+      }
+      $0.date.now = .mock
+      $0.stripe.fetchSubscription = { _ in .individualMonthly }
+      $0.stripe.updateCustomerBalance = { _, amount in
+        credit = amount
+        return update(.mock)
+      }
+    } operation: {
+      let conn = connection(
+        from: request(
+          to: .gifts(
+            .redeem(
+              .init(uuidString: "61f761f7-61f7-61f7-61f7-61f761f761f7")!, .confirm
+            )
+          ),
+          session: .loggedIn(as: user),
+          basicAuth: true
+        )
+      )
+      await assertRequest(conn) {
+        """
+        POST http://localhost:8080/gifts/61F761F7-61F7-61F7-61F7-61F761F761F7
+        Authorization: Basic aGVsbG86d29ybGQ=
+        Cookie: pf_session={"userId":"00000000-0000-0000-0000-000000000000"}
+        """
+      } response: {
+        """
+        302 Found
+        Location: /account
+        Referrer-Policy: strict-origin-when-cross-origin
+        Set-Cookie: pf_session={"flash":{"message":"The gift has been applied to your account as credit.","priority":"notice"},"userId":"00000000-0000-0000-0000-000000000000"}; Expires=Sat, 29 Jan 2028 00:00:00 GMT; Path=/
+        X-Content-Type-Options: nosniff
+        X-Download-Options: noopen
+        X-Frame-Options: SAMEORIGIN
+        X-Permitted-Cross-Domain-Policies: none
+        X-XSS-Protection: 1; mode=block
+        """
+      }
+
+      XCTAssertEqual(credit, -349_00)
+      XCTAssertNotNil(stripeSubscriptionId)
+    }
+  }
+
+  @MainActor
   func testGiftRedeem_Invalid_LoggedOut() async throws {
     await withDependencies {
       $0.stripe.fetchCoupon = { _ in update(.mock) { $0.rate = .amountOff(72_00) } }

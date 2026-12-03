@@ -13,11 +13,11 @@ import Tuple
 import Views
 
 let giftRedemptionLandingMiddleware: Middleware<StatusLineOpen, ResponseEnded, Gift.ID, Data> =
-  fetchAndValidateGiftAndDiscount
+  fetchAndValidateGiftAndPlan
   <| writeStatus(.ok)
   >=> respond(
     view: giftRedeemLanding(gift:episodeStats:),
-    layoutData: { gift, amount in
+    layoutData: { gift, _ in
       @Dependency(\.episodes) var episodes
       return SimplePageLayoutData(
         data: (gift, stats(forEpisodes: episodes())),
@@ -29,11 +29,11 @@ let giftRedemptionLandingMiddleware: Middleware<StatusLineOpen, ResponseEnded, G
   )
 
 let giftRedemptionMiddleware: Middleware<StatusLineOpen, ResponseEnded, Gift.ID, Data> =
-  fetchAndValidateGiftAndDiscount
+  fetchAndValidateGiftAndPlan
   <| redeemGift
 
 private func redeemGift(
-  _ conn: Conn<StatusLineOpen, (Gift, Cents<Int>)>
+  _ conn: Conn<StatusLineOpen, (Gift, Gifts.Plan)>
 ) -> IO<Conn<ResponseEnded, Data>> {
   @Dependency(\.currentUser) var currentUser
   @Dependency(\.database) var database
@@ -44,7 +44,7 @@ private func redeemGift(
   guard let currentUser = currentUser
   else { return loginAndRedirect(conn) }
 
-  let (gift, discount) = conn.data
+  let (gift, giftPlan) = conn.data
 
   if let subscription = subscription, subscription.stripeSubscriptionStatus.isActive {
     guard subscriberState.isOwner
@@ -70,7 +70,7 @@ private func redeemGift(
       //}
       async let customer = stripe.updateCustomerBalance(
         stripeSubscription.customer.id,
-        (stripeSubscription.customer.right?.balance ?? 0) - discount
+        (stripeSubscription.customer.right?.balance ?? 0) - giftPlan.fullAmount
       )
       async let gift = database.updateGift(id: gift.id, subscriptionID: stripeSubscription.id)
       _ = try await (customer, gift)
@@ -110,7 +110,7 @@ private func redeemGift(
         currentUser.id.rawValue.uuidString,
         currentUser.email,
         nil,
-        -discount
+        -giftPlan.amount
       )
       let stripeSubscription =
         try await stripe
@@ -164,28 +164,28 @@ private func redeemGift(
   }
 }
 
-private func fetchAndValidateGiftAndDiscount(
-  _ middleware: @escaping Middleware<StatusLineOpen, ResponseEnded, (Gift, Cents<Int>), Data>
+private func fetchAndValidateGiftAndPlan(
+  _ middleware: @escaping Middleware<StatusLineOpen, ResponseEnded, (Gift, Gifts.Plan), Data>
 ) -> Middleware<StatusLineOpen, ResponseEnded, Gift.ID, Data> {
   @Dependency(\.database) var database
 
   return { conn in
     let giftId = conn.data
-    return EitherIO<_, (Gift, Cents<Int>)> {
+    return EitherIO<_, (Gift, Gifts.Plan)> {
       let gift = try await database.fetchGift(id: giftId)
       guard let giftPlan = Gifts.Plan(monthsFree: gift.monthsFree, plan: gift.plan) else {
         reportIssue("Unknown gift plan: monthsFree=\(gift.monthsFree), plan=\(gift.plan)")
         throw unit
       }
-      return (gift, giftPlan.amount)
+      return (gift, giftPlan)
     }
     .run
-    .flatMap { errorOrGiftAndDiscount in
-      switch errorOrGiftAndDiscount {
+    .flatMap { errorOrGiftAndPlan in
+      switch errorOrGiftAndPlan {
       case .left:
         return IO { routeNotFoundMiddleware(conn)}
 
-      case let .right((gift, discount)):
+      case let .right((gift, giftPlan)):
         guard gift.stripeSubscriptionId == nil
         else {
           return conn
@@ -195,7 +195,7 @@ private func fetchAndValidateGiftAndDiscount(
             )
         }
 
-        return conn.map(const((gift, discount))) |> middleware
+        return conn.map(const((gift, giftPlan))) |> middleware
       }
     }
   }
