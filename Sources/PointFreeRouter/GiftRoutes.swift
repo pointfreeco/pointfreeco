@@ -38,6 +38,19 @@ public enum Gifts: Equatable {
       }
     }
 
+    public var fullAmount: Cents<Int> {
+      switch self {
+      case .threeMonthsPro:
+        return 72_00
+      case .sixMonthsPro:
+        return 144_00
+      case .yearlyPro:
+        return 216_00
+      case .yearlyMax:
+        return 349_00
+      }
+    }
+
     public init?(monthsFree: Int, plan: Pricing.Plan) {
       switch (monthsFree, plan) {
       case (3, .pro): self = .threeMonthsPro
