@@ -9,7 +9,7 @@ extension BlogPost {
       compiler's errors, warnings, and fix-its directly in your test file.
       """,
     coverImage:
-      "https://imagedelivery.net/6_EEbfI_pxOPJCtc6OUKCg/15b20685-fa27-4d54-d02e-d58cd92f3600/public",
+      "https://imagedelivery.net/6_EEbfI_pxOPJCtc6OUKCg/ac958cd6-f44e-4dd4-0c24-7e5ca7559700/public",
     hidden: .no,
     hideFromSlackRSS: false,
     id: 241,
