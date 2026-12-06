@@ -120,6 +120,7 @@ private func betasJoinMiddleware(
         )
     }
   } catch {
+    reportIssue(error, "Beta preview join failure")
     return conn.redirect(to: .betas()) {
       $0.flash(.error, "Something went wrong joining the beta. Please try again.")
     }
