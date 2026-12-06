@@ -32,9 +32,9 @@ public enum Gifts: Equatable {
       case .sixMonthsPro:
         return 144_00
       case .yearlyPro:
-        return 151_20
+        return 216_00
       case .yearlyMax:
-        return 244_30
+        return 349_00
       }
     }
 
