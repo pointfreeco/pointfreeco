@@ -15,7 +15,7 @@ past six weeks, it is now ready for wider use.
 Some of the most important guarantees a library makes are enforced by the compiler:
 
 * An API is unavailable in a particular context.
-* A deprecation points people toward the correct replacement.
+* Tricky set of API overloads resolves correctly.
 * A value cannot escape a scope or cross a concurrency boundary.
 * Code must stop compiling in a particular Swift language mode.
 * A macro diagnoses an invalid use of itself.
