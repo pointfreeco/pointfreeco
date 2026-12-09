@@ -58,11 +58,7 @@ Reminder.update { $0.tags = ["home", "errands"] }
 
 This does not compile, but it can lead to very cryptic error messages:
 
-```
-error: cannot assign value of type '[String]' to type
-'SQLQueryExpression<Array<String>.JSONRepresentation>' (aka 
-'SQLQueryExpression<_CodableJSONRepresentation<Array<String>>>')
-```
+> Error: Cannot assign value of type `'[String]'` to type `'SQLQueryExpression<Array<String>.JSONRepresentation>'` (aka `'SQLQueryExpression<_CodableJSONRepresentation<Array<String>>>'`)
 
 The correct way to write this query is to wrap the argument in the `#bind` macro, which has enough type information to properly convert to JSON:
 
@@ -90,11 +86,7 @@ public subscript<Value: QueryExpression>(
 
 By marking this subscript as disfavored _and_ unavailable it should only ever match if there is absolutely nothing else Swift can choose. And because it's `unavailable` the user will get an informative error message when writing the incorrect code:
 
-```
-error: 'subscript(dynamicMember:)' is unavailable: 
-Use '#bind' to explicitly wrap this value in a query expression: 
-'$0.column = #bind(value)'
-```
+> Error: `'subscript(dynamicMember:)'` is unavailable: Use `'#bind'` to explicitly wrap this value in a query expression: `'$0.column = #bind(value)'`
 
 Now, this is ideally how things would work. But in practice it can be quite difficult to understand how overloads resolve in Swift, especially when disfavors and unavailability are involved. Ideally we'd like to write a test that proves when the incorrect code is written that the unavailable overload is chosen, resulting in a compiler error. We could of course write the code once, see it fails to compile, and then be satisfied that it works. But nothing will catch us in the future if we accidentally break how the overloads resolve.
 
