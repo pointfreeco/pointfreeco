@@ -52,8 +52,10 @@ This works because `String` is a simple data type that is directly supported by 
 
 Because the `tags` column has a special representation, it is not possible to assign it in the native way:
 
-```swift
-Reminder.update { $0.tags = ["home", "errands"] }
+```swift:2:fail
+Reminder.update {
+  $0.tags = ["home", "errands"]
+}
 ```
 
 This does not compile, but it can lead to very cryptic error messages:
@@ -62,8 +64,11 @@ This does not compile, but it can lead to very cryptic error messages:
 
 The correct way to write this query is to wrap the argument in the `#bind` macro, which has enough type information to properly convert to JSON:
 
-```swift
-Reminder.update { $0.tags = #bind(["home", "errands"]) }
+```diff
+ Reminder.update {
+-  $0.tags = ["home", "errands"]
++  $0.tags = #bind(["home", "errands"])
+ }
 ```
 
 But there was nothing in the error message above that let us know we should be using `#bind`, and so that can lead to a very frustrating experience for our users.
