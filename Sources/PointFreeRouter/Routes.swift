@@ -228,7 +228,7 @@ public indirect enum SiteRoute: Equatable {
 
 struct SlugOrID<ID: RawRepresentable>: ParserPrinter where ID.RawValue == Int {
   var body: some ParserPrinter<Substring, Either<String, ID>> {
-    OneOf(output: Either<String, ID>.self) {
+    OneOf {
       Parse(.case(\.right)) {
         Digits().map(.representing(ID.self))
         End()
@@ -240,7 +240,7 @@ struct SlugOrID<ID: RawRepresentable>: ParserPrinter where ID.RawValue == Int {
 
 struct BlogRouter: ParserPrinter {
   var body: some Router<SiteRoute.Blog> {
-    OneOf(output: SiteRoute.Blog.self) {
+    OneOf {
       Route(.case(\.index))
 
       Route(.case(\.feed)) {
@@ -269,7 +269,7 @@ struct BlogRouter: ParserPrinter {
 
 struct CollectionsRouter: ParserPrinter {
   var body: some Router<SiteRoute.Collections> {
-    OneOf(output: SiteRoute.Collections.self) {
+    OneOf {
       Route(.case(\.index))
 
       Route(.case(\.collection)) {
@@ -305,9 +305,9 @@ struct CollectionsRouter: ParserPrinter {
 
 struct EpisodesRouter: ParserPrinter {
   var body: some Router<SiteRoute.EpisodesRoute> {
-    OneOf(output: SiteRoute.EpisodesRoute.self) {
+    OneOf {
       Route(.case(\.list)) {
-        OneOf(output: SiteRoute.EpisodesRoute.ListType.self) {
+        OneOf {
           Route(.case(\.all))
           Route(.case(\.free)) {
             Path { "free" }
@@ -346,7 +346,7 @@ struct EpisodesRouter: ParserPrinter {
 
 struct EnterpriseRouter: ParserPrinter {
   var body: some Router<SiteRoute.Enterprise> {
-    OneOf(output: SiteRoute.Enterprise.self) {
+    OneOf {
       Route(.case(\.landing))
 
       Route(.case(\.requestInvite)) {
@@ -368,7 +368,7 @@ struct EnterpriseRouter: ParserPrinter {
 
 struct FeedRouter: ParserPrinter {
   var body: some Router<SiteRoute.Feed> {
-    OneOf(output: SiteRoute.Feed.self) {
+    OneOf {
       Route(.case(\.atom)) {
         Path { "atom.xml" }
       }
@@ -386,7 +386,7 @@ struct FeedRouter: ParserPrinter {
 
 struct InviteRouter: ParserPrinter {
   var body: some Router<SiteRoute.Invite> {
-    OneOf(output: SiteRoute.Invite.self) {
+    OneOf {
       Route(.case(\.addTeammate)) {
         Method.post
         Path { "add" }
@@ -461,7 +461,7 @@ struct TeamRouter: ParserPrinter {
           "team"
         }
 
-        OneOf(output: SiteRoute.Team.self) {
+        OneOf {
           Route(.case(\.leave)) {
             Method.post
             Path { "leave" }
@@ -483,12 +483,12 @@ struct TeamRouter: ParserPrinter {
 
 struct WebhooksRouter: ParserPrinter {
   var body: some Router<SiteRoute.Webhooks> {
-    OneOf(output: SiteRoute.Webhooks.self) {
+    OneOf {
       Route(.case(\.stripe)) {
         Method.post
         Path { "stripe" }
 
-        OneOf(output: SiteRoute.Webhooks._Stripe.self) {
+        OneOf {
           Route(.case(\.paymentIntents)) {
             Body(
               .json(
@@ -527,7 +527,7 @@ struct WebhooksRouter: ParserPrinter {
 
 struct SiteRouter: ParserPrinter {
   var body: some Router<SiteRoute> {
-    OneOf(output: SiteRoute.self) {
+    OneOf {
       Route(.case(\.home))
 
       Route(.case(\.about)) {
@@ -536,7 +536,7 @@ struct SiteRouter: ParserPrinter {
 
       Route(.case(\.betas)) {
         Path { "beta-previews" }
-        OneOf(output: SiteRoute.Betas.self) {
+        OneOf {
           Route(.case(\.landing))
           Route(.case(\.join)) {
             Method.post
@@ -569,7 +569,7 @@ struct SiteRouter: ParserPrinter {
 
       Route(.case(\.wellKnown)) {
         Path { ".well-known" }
-        OneOf(output: SiteRoute.WellKnown.self) {
+        OneOf {
           Route(.case(\.appleDeveloperMerchantIdDomainAssociation)) {
             Path {
               "apple-developer-merchantid-domain-association"
@@ -685,7 +685,7 @@ struct SiteRouter: ParserPrinter {
       Parse {
         Path { "newsletters" }
 
-        OneOf(output: SiteRoute.self) {
+        OneOf {
           Route(.case(\.expressUnsubscribe)) {
             Path { "express-unsubscribe" }
             Query {
@@ -877,7 +877,7 @@ struct FilterConversion<Base: Conversion>: Conversion {
 
 private struct AuthRouter: ParserPrinter {
   var body: some Router<SiteRoute.Auth> {
-    OneOf(output: SiteRoute.Auth.self) {
+    OneOf {
       Route(.case(\.codeLanding)) {
         Path { "email-auth" }
         Query {

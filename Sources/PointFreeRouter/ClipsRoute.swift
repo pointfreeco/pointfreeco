@@ -12,7 +12,7 @@ public enum ClipsRoute: Equatable {
 
 struct ClipsRouter: ParserPrinter {
   var body: some Router<ClipsRoute> {
-    OneOf(output: ClipsRoute.self) {
+    OneOf {
       Route(.case(\.clip)) {
         Path {
           Rest().map(.string.representing(Cloudflare.Video.ID.self))

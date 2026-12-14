@@ -14,7 +14,7 @@ struct APIRouter: ParserPrinter {
   var body: some Router<SiteRoute.Api> {
     Path { "episodes" }
 
-    OneOf(output: SiteRoute.Api.self) {
+    OneOf {
       Route(.case(\.episodes))
 
       Route(.case(\.episode)) {
