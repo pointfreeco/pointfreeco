@@ -35,7 +35,7 @@ public struct GitHubRouter: ParserPrinter {
   public init() {}
 
   public var body: some Router<GitHubRoute> {
-    OneOf(output: GitHubRoute.self) {
+    OneOf {
       Route(.case(\.authorize)) {
         Path {
           "login"
@@ -57,7 +57,7 @@ public struct GitHubRouter: ParserPrinter {
       Parse {
         Path { "pointfreeco" }
 
-        OneOf(output: GitHubRoute.self) {
+        OneOf {
           Route(.case(\.organization))
 
           Route(.case(\.episodeCodeSample)) {

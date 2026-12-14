@@ -72,11 +72,11 @@ public enum Admin: Equatable {
 
 struct AdminRouter: ParserPrinter {
   var body: some Router<Admin> {
-    OneOf(output: Admin.self) {
+    OneOf {
       Route(.case(\.emailPreview)) {
         Path { "email-preview" }
 
-        OneOf(output: Admin.EmailPreview.self) {
+        OneOf {
           Route(.case(\.send)) {
             Method.post
             Body {
@@ -105,7 +105,7 @@ struct AdminRouter: ParserPrinter {
       Route(.case(\.episodeCredits)) {
         Path { "episode-credits" }
 
-        OneOf(output: Admin.EpisodeCredit.self) {
+        OneOf {
           Route(.case(\.show))
 
           Route(.case(\.add)) {
@@ -127,7 +127,7 @@ struct AdminRouter: ParserPrinter {
       Route(.case(\.freeEpisodeEmail)) {
         Path { "free-episode-email" }
 
-        OneOf(output: Admin.FreeEpisodeEmail.self) {
+        OneOf {
           Route(.case(\.index))
 
           Route(.case(\.send)) {
@@ -143,7 +143,7 @@ struct AdminRouter: ParserPrinter {
       Route(.case(\.ghost)) {
         Path { "ghost" }
 
-        OneOf(output: Admin.Ghost.self) {
+        OneOf {
           Route(.case(\.index))
 
           Route(.case(\.start)) {
@@ -163,7 +163,7 @@ struct AdminRouter: ParserPrinter {
       Route(.case(\.newBlogPostEmail)) {
         Path { "new-blog-post-email" }
 
-        OneOf(output: Admin.NewBlogPostEmail.self) {
+        OneOf {
           Route(.case(\.index))
 
           Route(.case(\.send)) {
@@ -218,7 +218,7 @@ struct AdminRouter: ParserPrinter {
       Route(.case(\.newEpisodeEmail)) {
         Path { "new-episode-email" }
 
-        OneOf(output: Admin.NewEpisodeEmail.self) {
+        OneOf {
           Route(.case(\.show))
 
           Route(.case(\.send)) {

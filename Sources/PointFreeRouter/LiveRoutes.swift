@@ -9,7 +9,7 @@ public enum Live: Equatable {
 
 struct LiveRouter: ParserPrinter {
   var body: some Router<Live> {
-    OneOf(output: Live.self) {
+    OneOf {
       Route(.case(\.current))
     }
   }

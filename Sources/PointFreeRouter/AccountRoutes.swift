@@ -58,7 +58,7 @@ public enum Account: Equatable {
 
 struct AccountRouter: ParserPrinter {
   var body: some Router<Account> {
-    OneOf(output: Account.self) {
+    OneOf {
       Route(.case(\.index))
 
       Route(.case(\.confirmEmailChange)) {
@@ -71,7 +71,7 @@ struct AccountRouter: ParserPrinter {
       Route(.case(\.invoices)) {
         Path { "invoices" }
 
-        OneOf(output: Account.Invoices.self) {
+        OneOf {
           Route(.case(\.index))
 
           Route(.case(\.show)) {
@@ -83,7 +83,7 @@ struct AccountRouter: ParserPrinter {
       Route(.case(\.paymentInfo)) {
         Path { "payment-info" }
 
-        OneOf(output: Account.PaymentInfo.self) {
+        OneOf {
           Route(.case(\.show))
 
           Route(.case(\.update)) {
@@ -107,7 +107,7 @@ struct AccountRouter: ParserPrinter {
       Parse {
         Path { "rss" }
 
-        OneOf(output: Account.self) {
+        OneOf {
           Route(.case(\.rss)) {
             Path { Parse(.string.representing(User.RssSalt.self)) }
           }
@@ -124,7 +124,7 @@ struct AccountRouter: ParserPrinter {
       Route(.case(\.subscription)) {
         Path { "subscription" }
 
-        OneOf(output: Account.Subscription.self) {
+        OneOf {
           Route(.case(\.cancel)) {
             Method.post
             Path { "cancel" }
@@ -133,7 +133,7 @@ struct AccountRouter: ParserPrinter {
           Route(.case(\.change)) {
             Path { "change" }
 
-            OneOf(output: Account.Subscription.Change.self) {
+            OneOf {
               Route(.case(\.show))
 
               Route(.case(\.update)) {
@@ -154,7 +154,7 @@ struct AccountRouter: ParserPrinter {
 
       Route(.case(\.theWay)) {
         Path { "the-way" }
-        OneOf(output: Account.TheWay.self) {
+        OneOf {
           Route(.case(\.login)) {
             Path { "login" }
             Query {
