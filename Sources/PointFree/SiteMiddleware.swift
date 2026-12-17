@@ -87,7 +87,7 @@ public func siteMiddleware(
     siteRoute = nil
   }
 
-  return await withDependencies {
+  let response = await withDependencies {
     $0.currentUser = currentUser
     $0.currentRoute = siteRoute ?? .home
     $0.episodeProgresses = [Episode.Sequence: EpisodeProgress](
@@ -112,6 +112,9 @@ public func siteMiddleware(
     else { return routeNotFoundMiddleware(conn) }
     return await render(conn: conn.map { _ in })
   }
+
+  // Slide the session's expiration forward so that users are only logged out after inactivity
+  return response.refreshingSessionCookie()
 }
 
 private func render(conn: Conn<StatusLineOpen, Void>) async -> Conn<ResponseEnded, Data> {

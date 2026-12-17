@@ -1,9 +1,14 @@
+import HttpPipeline
 import InlineSnapshotTesting
 import Models
 import PointFreeTestSupport
 import XCTest
 
 @testable import PointFree
+
+#if canImport(FoundationNetworking)
+  import FoundationNetworking
+#endif
 
 final class SessionTests: TestCase {
   override func setUp() async throws {
@@ -57,6 +62,20 @@ final class SessionTests: TestCase {
       }
       """
     }
+
+    session = Session(
+      flash: nil,
+      issuedAt: .mock,
+      user: .standard(User.ID(uuidString: "deadbeef-dead-beef-dead-beefdeadbeef")!)
+    )
+    await assertInlineSnapshot(of: session, as: .json(encoder)) {
+      """
+      {
+        "issuedAt" : 539049600,
+        "userId" : "DEADBEEF-DEAD-BEEF-DEAD-BEEFDEADBEEF"
+      }
+      """
+    }
   }
 
   @MainActor
@@ -105,5 +124,114 @@ final class SessionTests: TestCase {
             .utf8)
       )
     )
+
+    XCTAssertEqual(
+      Session(
+        flash: nil,
+        issuedAt: .mock,
+        user: .standard(
+          User.ID(uuidString: "deadbeef-dead-beef-dead-beefdeadbeef")!)
+      ),
+      try JSONDecoder().decode(
+        Session.self,
+        from: Data(
+          #"{"issuedAt":539049600,"userId":"DEADBEEF-DEAD-BEEF-DEAD-BEEFDEADBEEF"}"#.utf8
+        )
+      )
+    )
+  }
+
+  @MainActor
+  func testRefresh_LoggedIn() async throws {
+    let conn = await siteMiddleware(connection(from: request(to: .home, session: .loggedIn)))
+
+    XCTAssertEqual(
+      conn.sessionCookies,
+      [
+        #"pf_session={"issuedAt":539049600,"userId":"00000000-0000-0000-0000-000000000000"}; "#
+          + "Expires=Wed, 7 Feb 2018 00:00:00 GMT; Path=/; SameSite=Lax"
+      ]
+    )
+  }
+
+  @MainActor
+  func testRefresh_LoggedIn_SlidesFromLastRequest() async throws {
+    var session = Session.loggedIn
+    session.issuedAt = Date.mock.addingTimeInterval(-6 * day)
+    let conn = await siteMiddleware(connection(from: request(to: .home, session: session)))
+
+    XCTAssertEqual(
+      conn.sessionCookies,
+      [
+        #"pf_session={"issuedAt":539049600,"userId":"00000000-0000-0000-0000-000000000000"}; "#
+          + "Expires=Wed, 7 Feb 2018 00:00:00 GMT; Path=/; SameSite=Lax"
+      ]
+    )
+  }
+
+  @MainActor
+  func testRefresh_LoggedOut() async throws {
+    let conn = await siteMiddleware(connection(from: request(to: .home, session: .loggedOut)))
+
+    XCTAssertEqual(conn.sessionCookies, [])
+  }
+
+  @MainActor
+  func testRefresh_DoesNotOverrideLogout() async throws {
+    let conn = await siteMiddleware(
+      connection(from: request(to: .auth(.logout), session: .loggedIn))
+    )
+
+    XCTAssertEqual(
+      conn.sessionCookies,
+      [
+        #"pf_session={"issuedAt":539049600}; "#
+          + "Expires=Wed, 7 Feb 2018 00:00:00 GMT; Path=/; SameSite=Lax"
+      ]
+    )
+  }
+
+  @MainActor
+  func testExpiration() async throws {
+    var session = Session.loggedIn
+
+    session.issuedAt = Date.mock.addingTimeInterval(-7 * day)
+    XCTAssertEqual(request(to: .home, session: session).session, session)
+
+    session.issuedAt = Date.mock.addingTimeInterval(-7 * day - 1)
+    XCTAssertEqual(request(to: .home, session: session).session, .empty)
+
+    session.issuedAt = nil
+    XCTAssertEqual(request(to: .home, session: session).session, session)
+  }
+
+  @MainActor
+  func testExpiration_ExpiredSessionIsLoggedOut() async throws {
+    var session = Session.loggedIn
+    session.issuedAt = Date.mock.addingTimeInterval(-7 * day - 1)
+    let expired = await siteMiddleware(
+      connection(from: request(to: .account(), session: session))
+    )
+    let loggedOut = await siteMiddleware(
+      connection(from: request(to: .account(), session: .loggedOut))
+    )
+
+    XCTAssertEqual(expired.response.status.rawValue, 302)
+    XCTAssertEqual(expired.response.status.rawValue, loggedOut.response.status.rawValue)
+    XCTAssertEqual(
+      expired.response.headers.map { "\($0.name): \($0.value)" },
+      loggedOut.response.headers.map { "\($0.name): \($0.value)" }
+    )
+    XCTAssertEqual(expired.sessionCookies.filter { $0.contains("userId") }, [])
+  }
+}
+
+private let day: TimeInterval = 60 * 60 * 24
+
+extension Conn {
+  fileprivate var sessionCookies: [String] {
+    self.response.headers
+      .filter { $0.name == "Set-Cookie" && $0.value.hasPrefix("pf_session=") }
+      .map(\.value)
   }
 }

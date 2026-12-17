@@ -5,6 +5,7 @@ Cookie: pf_session={"userId":"00000000-0000-0000-0000-000000000000"}
 Content-Length: 37966
 Content-Type: text/html; charset=utf-8
 Referrer-Policy: strict-origin-when-cross-origin
+Set-Cookie: pf_session={"issuedAt":539049600,"userId":"00000000-0000-0000-0000-000000000000"}; Expires=Wed, 7 Feb 2018 00:00:00 GMT; Path=/; SameSite=Lax
 X-Content-Type-Options: nosniff
 X-Download-Options: noopen
 X-Frame-Options: SAMEORIGIN

@@ -44,7 +44,7 @@ var package = Package(
   dependencies: [
     .package(url: "https://github.com/apple/swift-collections", from: "1.1.0"),
     .package(url: "https://github.com/apple/swift-log", from: "1.5.0"),
-    .package(url: "https://github.com/swiftlang/swift-markdown", from: "0.4.0"),
+    .package(url: "https://github.com/swiftlang/swift-markdown", from: "0.4.0", traits: <#T##Set<Package.Dependency.Trait>#>),
     .package(url: "https://github.com/apple/swift-nio", from: "2.61.0"),
     .package(url: "https://github.com/swift-server/async-http-client", from: "1.19.0"),
     .package(url: "https://github.com/vapor/postgres-kit", from: "2.12.0"),
@@ -58,7 +58,7 @@ var package = Package(
     .package(url: "https://github.com/pointfreeco/swift-prelude", revision: "da5ead2"),
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", branch: "async"),
     .package(url: "https://github.com/pointfreeco/swift-tagged", from: "0.10.0"),
-    .package(url: "https://github.com/pointfreeco/swift-url-routing", from: "0.7.0"),
+    .package(url: "https://github.com/pointfreeco/swift-url-routing", branch: "unlabeled-values"),
     .package(url: "https://github.com/pointfreeco/swift-web", revision: "3248f47"),
     .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.11.0"),
     .package(url: "https://github.com/weichsel/ZIPFoundation", from: "0.9.20"),

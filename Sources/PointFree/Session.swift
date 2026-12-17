@@ -27,26 +27,20 @@ extension DependencyValues {
   }
 }
 
-private let cookieExpirationDuration: TimeInterval = 60 * 60 * 24 * 7
+/// How long a session lasts without activity.
+///
+/// Each request from a logged-in user re-issues the session cookie (see
+/// ``Conn/refreshingSessionCookie()``), so the session only ends after this much time passes
+/// without a request. The browser enforces it through the cookie's expiration, and the server
+/// enforces it through ``Session/issuedAt``.
+private let sessionLifetime: TimeInterval = 60 * 60 * 24 * 7
 
 extension Conn where Step == HeadersOpen {
   public func writeSessionCookie(_ update: @escaping (inout Session) -> Void) -> Self {
-    @Dependency(\.date.now) var now
-
     var session = self.request.session
     update(&session)
     guard session != self.request.session else { return self }
-    guard
-      let header = setCookie(
-        key: pointFreeUserSessionCookieName,
-        value: session,
-        options: [
-          .expires(now.addingTimeInterval(cookieExpirationDuration)),
-          .path("/"),
-          .sameSite(.lax),
-        ]
-      )
-    else { return self }
+    guard let header = sessionCookieHeader(session) else { return self }
 
     return self.writeHeader(header)
   }
@@ -70,12 +64,38 @@ public func flash<A>(_ priority: Flash.Priority, _ message: String) -> Middlewar
   return writeSessionCookieMiddleware { $0.flash = Flash(priority, message) }
 }
 
+extension Conn where Step == ResponseEnded {
+  /// Re-issues a logged-in user's session cookie so that the session's lifetime is measured from
+  /// their most recent request.
+  ///
+  /// Does nothing if the response already sets the session cookie (logging in or out, ghosting,
+  /// flash messages), since that cookie is already fresh and must not be overwritten with the
+  /// request's session.
+  func refreshingSessionCookie() -> Self {
+    let session = self.request.session
+    guard
+      session.user != nil,
+      !self.response.headers.contains(where: {
+        $0.name == "Set-Cookie" && $0.value.hasPrefix("\(pointFreeUserSessionCookieName)=")
+      }),
+      let header = sessionCookieHeader(session)
+    else { return self }
+
+    var conn = self
+    conn.response.headers.append(header)
+    return conn
+  }
+}
+
 extension URLRequest {
+  /// The session stored in the request's cookie, or an empty session if there is no cookie, it
+  /// can't be verified, or it was issued longer ago than the session lifetime.
   var session: Session {
     @Dependency(\.envVars.sessionSecret) var sessionSecret
     @Dependency(\.cookieTransform) var cookieTransform
+    @Dependency(\.date.now) var now
 
-    return self.cookies[pointFreeUserSessionCookieName]
+    let session: Session? = self.cookies[pointFreeUserSessionCookieName]
       .flatMap { value in
         switch cookieTransform {
         case .plaintext:
@@ -85,7 +105,9 @@ extension URLRequest {
             .verifiedValue(signedCookieValue: value, secret: sessionSecret)
         }
       }
-      ?? .empty
+    guard let session, !session.isExpired(now: now)
+    else { return .empty }
+    return session
   }
 }
 
@@ -93,6 +115,9 @@ public struct Session: Equatable {
   public var flash: Flash?
   public var gitHubAccessToken: GitHubAccessToken?
   public var gitHubAuthState: GitHubAuthState?
+  /// When the cookie holding this session was written. Stamped by the server each time the cookie
+  /// is issued, and `nil` only for cookies issued before this field existed.
+  public var issuedAt: Date?
   public var user: User?
 
   public struct GitHubAuthState: Codable, Equatable {
@@ -107,6 +132,15 @@ public struct Session: Equatable {
   }
 
   public static let empty = Session()
+
+  /// Whether the session was issued longer ago than the session lifetime.
+  ///
+  /// Sessions with no `issuedAt` come from cookies issued before the field existed. They are
+  /// accepted so that existing users stay logged in, and they are stamped on their next request.
+  public func isExpired(now: Date) -> Bool {
+    guard let issuedAt else { return false }
+    return now.timeIntervalSince(issuedAt) > sessionLifetime
+  }
 
   public var userId: Models.User.ID? {
     switch self.user {
@@ -179,6 +213,7 @@ extension Session: Codable {
     case flash
     case gitHubAccessToken
     case gitHubAuthState
+    case issuedAt
     case user
     case userId
   }
@@ -188,6 +223,7 @@ extension Session: Codable {
     try container.encodeIfPresent(self.flash, forKey: .flash)
     try container.encodeIfPresent(gitHubAccessToken, forKey: .gitHubAccessToken)
     try container.encodeIfPresent(gitHubAuthState, forKey: .gitHubAuthState)
+    try container.encodeIfPresent(issuedAt, forKey: .issuedAt)
     switch self.user {
     case let .some(.standard(userId)):
       try container.encode(userId, forKey: .userId)
@@ -210,6 +246,7 @@ extension Session: Codable {
       GitHubAuthState.self,
       forKey: .gitHubAuthState
     )
+    self.issuedAt = try container.decodeIfPresent(Date.self, forKey: .issuedAt)
     self.user =
       (try? container.decode(Models.User.ID.self, forKey: .userId)).map(User.standard)
       ?? (try? container.decode(Session.User.self, forKey: .user))
@@ -225,6 +262,24 @@ extension Session {
 }
 
 private let pointFreeUserSessionCookieName = "pf_session"
+
+/// The `Set-Cookie` header that stores the session, stamped as issued now and expiring one session
+/// lifetime from now.
+private func sessionCookieHeader(_ session: Session) -> Response.Header? {
+  @Dependency(\.date.now) var now
+
+  var session = session
+  session.issuedAt = now
+  return setCookie(
+    key: pointFreeUserSessionCookieName,
+    value: session,
+    options: [
+      .expires(now.addingTimeInterval(sessionLifetime)),
+      .path("/"),
+      .sameSite(.lax),
+    ]
+  )
+}
 
 private func setCookie<A: Encodable>(
   key: String, value: A, options: Set<Response.Header.CookieOption> = []

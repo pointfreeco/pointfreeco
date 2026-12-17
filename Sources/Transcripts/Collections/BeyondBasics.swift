@@ -12,6 +12,7 @@ extension Episode.Collection {
       .isolation,
       .designingForIsolation,
       .designingForIsolationNotifications,
+      .designingForIsolationClocks,
     ],
     title: "Beyond Basics"
   )
@@ -42,12 +43,33 @@ extension Episode.Collection.Section {
     whereToGoFromHere: nil
   )
 
+  static let designingForIsolationClocks = Self(
+    alternateSlug: nil,
+    blurb: #"""
+      Time-based asynchrony is notoriously difficult to test in Swift. The moment you introduce
+      a `Task.sleep` you subject yourself to slow, flakey tests, and our open source
+      [test clocks] never quite worked as well as we hoped. We will apply all of the modern,
+      advanced tricks of Swift isolation and concurrency to finally build 100% deterministic
+      test clocks that allow us to instantly assert on how time affects our feature code.
+
+      [test clocks]: https://github.com/pointfreeco/swift-clocks
+      """#,
+    coreLessons: [
+      .init(episode: .ep390_clocks2)
+    ],
+    isFinished: false,
+    isHidden: false,
+    related: [],
+    title: "Designing for Isolation: Clocks",
+    whereToGoFromHere: nil
+  )
+
   static let designingForIsolationNotifications = Self(
     alternateSlug: nil,
     blurb: #"""
-      We take a look at `NotificationCenter` on Apple platforms, which is decades old, as well \
-      as the revamped notifications API in Swift 6.2. Each set of tools has their pros and cons, \
-      and we will show that through a clever use of isolation in Swift we can build an alternative \
+      We take a look at `NotificationCenter` on Apple platforms, which is decades old, as well 
+      as the revamped notifications API in Swift 6.2. Each set of tools has their pros and cons, 
+      and we will show that through a clever use of isolation in Swift we can build an alternative 
       API that has most of the pros with almost none of the cons.
       """#,
     coreLessons: [
