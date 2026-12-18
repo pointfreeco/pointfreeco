@@ -1,4 +1,5 @@
 import Dependencies
+import Foundation
 import Models
 import PointFreeRouter
 import StyleguideV2
@@ -24,7 +25,7 @@ public struct GiftsV2: HTML {
       LazyVGrid(columns: [.desktop: [1, 1, 1]]) {
         HTMLForEach(Gifts.Plan.allCases) { plan in
           PricingLane(plan.laneTitle) {
-            Header(3) { "$\(plan.amount.rawValue / 100)" }
+            Header(3) { HTMLText(plan.formattedAmount) }
               .inlineStyle("font-size", "2rem")
               .inlineStyle("font-weight", "300")
             div { "one-time payment" }
@@ -100,6 +101,12 @@ extension Gifts.Plan {
     case .yearlyPro: "1 Year Pro"
     case .yearlyMax: "1 Year Max"
     }
+  }
+
+  var formattedAmount: String {
+    let dollars = Double(amount.rawValue) / 100
+    return (currencyFormatter.string(from: NSNumber(value: dollars)) ?? "$\(dollars)")
+      .replacingOccurrences(of: ".00", with: "")
   }
 
   var duration: String {

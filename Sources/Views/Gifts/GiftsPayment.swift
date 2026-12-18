@@ -349,7 +349,7 @@ private func formView(
                 Class.margin([.mobile: [.topBottom: 0]]),
               ])
             ],
-            .text("$\(Int(plan.amount.map(Double.init).dollars.rawValue))")
+            .text(plan.formattedAmount)
           ),
           .span(
             attributes: [
