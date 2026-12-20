@@ -12,7 +12,7 @@ extension Episode {
     id: 391,
     length: 29 * 60 + 50,
     permission: .subscriberOnly,
-    publishedAt: yearMonthDayFormatter.date(from: "2026-12-14")!,
+    publishedAt: yearMonthDayFormatter.date(from: "2026-12-21")!,
     references: [
     ],
     sequence: 391,
