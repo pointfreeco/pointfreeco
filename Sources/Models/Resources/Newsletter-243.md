@@ -16,10 +16,10 @@ the perfect time to join!
 
 2026 was a big year for us:
 
-  * **42** episodes released with a total of **23** hours of video, and **30** blog posts published.
+  * **43** episodes released with a total of **23** hours of video, and **30** blog posts published.
   * **3** new libraries open sourced, and more than **160** releases across **20** of our projects.
   * More than **80** people from the community contributed code to our libraries.
-  * **1** feature of ours accepted into Swift itself!
+  * **2** features of ours accepted into Swift itself!
 
 We also launched a collection of AI skills, a new membership tier, early access to our libraries,
 live Q&As, and a search engine for everything we have ever said on Point-Free. Here are some of our
@@ -43,6 +43,7 @@ favorite moments from the year:
   * [LazyState](#lazystate)
   * [CompilationTesting](#compilationtesting)
   * [A new trait in Swift Testing](#a-new-trait-in-swift-testing)
+  * [Memberwise initializers in extensions](#memberwise-initializers-in-extensions)
   * [SQLiteData and StructuredQueries](#sqlitedata-and-structuredqueries)
   * [And the rest](#and-the-rest)
 
@@ -67,11 +68,11 @@ putting that understanding to work in real code.
 
 ## Tour of SQLiteData
 
-But first we had some unfinished business. We rang in the new year by completing our 7-part
-[tour of SQLiteData][sqlite-data-tour], in which we build a moderately complex app from scratch
-with our SwiftData alternative. This year's episodes covered storing photos, synchronizing to
-iCloud, sharing records with other iCloud users, and getting all of it working in Xcode previews.
-We even wrote a test for iCloud sharing, which is something you might think is impossible.
+We started the year by completing our 7-part [tour of SQLiteData][sqlite-data-tour], in which we
+build a moderately complex app from scratch with our SwiftData alternative. This year's episodes
+covered storing photos, synchronizing to iCloud, sharing records with other iCloud users, and
+getting all of it working in Xcode previews. We even showed how to get test coverage on your app
+code that shares records over iCloud, something many probably think is not possible!
 
 [sqlite-data-tour]: /collections/tours/tour-of-sqlitedata
 
@@ -90,15 +91,15 @@ picks one part of the Swift language and goes as deep as we possibly can. After 
 [two-part][superpowers-1] [introduction][superpowers-2] we spent 13 episodes on
 [isolation][isolation].
 
-It all starts with a simple data race. From there we fix it with every tool Swift has to offer:
-`NSLock`, `OSAllocatedUnfairLock`, `Mutex`, and finally actors. We dig into how actors enqueue work,
-why re-entrancy exists, and whether locks are really that much faster than actors. (Let's just say
-the reports are exaggerated. 🙂) The series ends with `nonisolated(nonsending)`, region-based isolation, and what
-it really means to send a value.
+We start with a simple data race in Swift and show off the full spectrum of tools that aim to
+solve such problems. This includes `NSLock`, `OSAllocatedUnfairLock`, `Mutex`, and finally actors.
+We dig into how actors enqueue work, why re-entrancy exists, and whether locks are really that much
+faster than actors (let's just say the reports are exaggerated 🙂). The series ends with
+`nonisolated(nonsending)`, region-based isolation, and what it really means to send a value.
 
-If we had to pick one lesson for you to take away, it would be this: non-`Sendable` types are a
-_good_ thing. Once you know how to keep them in one place, you can write simple, synchronous,
-lock-free code that the compiler proves is safe.
+Perhaps the most important lesson we try to engrain during this series is that non-`Sendable` types
+in Swift are actually a _good_ thing. Swift prevents you from passing them across isolation
+domains, which means you get lock-free, synchronous, 100% safe access to mutable data.
 
 [beyond-basics]: /collections/beyond-basics
 [superpowers-1]: /episodes/ep355-beyond-basics-isolation-copyable-escapable
@@ -107,26 +108,26 @@ lock-free code that the compiler proves is safe.
 
 ## WWDC26
 
-In June we hit pause on isolation to spend [10 episodes][wwdc26] on WWDC. We covered SwiftUI's new
+In June we paused on isolation to spend [10 episodes][wwdc26] on WWDC. We covered SwiftUI's new
 alert API, UIKit's growing support for Observation, SwiftData's new sectioning and `Codable` tools,
 and how each of them compares to the tools we maintain in our own libraries.
 
-We saved something special for the end. SwiftUI's `@State` is now a macro, and so we picked apart
-its expansion to figure out how it works, found a use case it doesn't support, and
-[built our own macro](#lazystate) to support it.
+At the end of the series we also picked apart SwiftUI's new `@State` macro to figure out how it
+works under the hood, and to see that it still does not support the lazy initialization of state. So,
+we built our own library, [`@LazyState`](#lazystate), to support that use case.
 
-The entire series is [free for everyone][wwdc26], so if you have some downtime over the break, it's
-a great place to start.
+The entire series is [free for everyone][wwdc26], so if you have some downtime over the holidays,
+it's a great place to start.
 
 [wwdc26]: /collections/wwdc/wwdc-2026
 
 ## Designing for isolation
 
-We ended the year by putting all of that theory into practice. First we rebuilt the `Store` that
-powers ComposableArchitecture 2.0 from scratch, using a pattern we call
-"[nonisolated core, isolated shell][designing-for-isolation]." Then we did the same for
-[notifications][designing-for-isolation-notifications], and ended up with a tool that can tell you
-when every listener has been notified _and_ has finished its work.
+We ended the year by putting all of the isolation theory built up in previous episodes into
+practice. First we rebuilt the `Store` that powers ComposableArchitecture 2.0 from scratch, using
+a pattern we call "[nonisolated core, isolated shell][designing-for-isolation]." Then we did the
+same for [notifications][designing-for-isolation-notifications], and ended up with a tool that can
+tell you when every listener has been notified _and_ has finished its work.
 
 And most recently we turned to one of the hardest problems in testing: [time][clocks-episode].
 
@@ -143,17 +144,14 @@ a bit more than it did 12 months ago.
 
 [The Point-Free Way][the-way] is a collection of skill documents that teach your AI tools how to
 use our libraries, and how to write code the way we do in our episodes: value types, controlled
-dependencies, concise domain models, and tests for _everything_. It's available to all members, and
-takes 3 commands to install:
+dependencies, concise domain models, and tests for _everything_. It's available to all members and
+can be installed like so:
 
 ```sh
 brew install pointfreeco/tap/pfw
 pfw login
 pfw install
 ```
-
-We update the skills constantly. When we answer a question from the community, or add a feature to
-a library, we make sure your AI tools hear about it too.
 
 [the-way]: /the-way
 
@@ -193,7 +191,8 @@ For 8 years you needed a GitHub account to use Point-Free. Now all you need is a
 
 # Open source
 
-Our members make it possible for us to spend a lot of our time on open source, and it shows.
+Our members make it possible for us to spend a lot of our time on open source, and this year was
+a busy one:
 
 ## DebugSnapshots
 
@@ -219,9 +218,10 @@ it in _any_ app.
 
 ## LazyState
 
-[LazyState] began as a question in our WWDC26 episodes, and 2 weeks after its beta it was a 1.0
-library. It fills the one gap left by SwiftUI's new `@State` macro, which is creating state lazily
-from data that is passed in by the parent view:
+While the `@State` macro is a welcome addition to SwiftUI, it _still_ does not allow one to lazily
+initialize state in a view using arguments passed in from the parent. This is an incredibly
+important tool for encapsulation of views, and so that is why we released [LazyState]. It
+allows view state to be lazily initialized:
 
 ```swift
 struct LocationSearchSheet: View {
@@ -235,7 +235,11 @@ struct LocationSearchSheet: View {
 }
 ```
 
+And it is built with 100% public SwiftUI APIs. There are no hidden shenanigans being employed
+to implement this macro, and you can watch [our episode][lazy-state-episode] to get the details.
+
 [LazyState]: https://github.com/pointfreeco/swiftui-lazy-state
+[lazy-state-episode]: /episodes/ep379-wwdc26-the-lazystate-macro
 
 ## CompilationTesting
 
@@ -285,6 +289,28 @@ We love it when one of our tools is no longer needed because Swift does it for y
 [task-local-pitch]: /blog/posts/217-proposing-task-local-test-traits-for-swift-testing
 [ST-0026]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/testing/0026-task-local-test-trait.md
 
+## Memberwise initializers in extensions
+
+Swift Testing wasn't the only place we contributed this year. We also proposed a change to the
+Swift compiler itself, and it was accepted as [SE-0546]. It allows a struct's memberwise initializer
+to be defined in an extension in the same file, which used to be a compiler error:
+
+```swift
+public struct Post {
+  public var title: String
+}
+extension Post {
+  // ✅ No more "invalid redeclaration of synthesized memberwise 'init'"
+  public init(title: String) { self.title = title }
+}
+```
+
+This is a small change with big consequences for macros. When a macro generates a struct there has
+been no way to give it a public memberwise initializer, or to conform it to a protocol that requires
+one. Now you can do both from an extension.
+
+[SE-0546]: https://github.com/swiftlang/swift-evolution/blob/main/proposals/0546-memberwise-init-extensions.md
+
 ## SQLiteData and StructuredQueries
 
 Our modern persistence libraries were the busiest of all, with more than 40 releases between them.
@@ -305,7 +331,7 @@ A few more of our favorites:
   * [SwiftNavigation gained two macros][navigation-macros], `@CaseBindable` and
     `@UITransactionEntry`.
   * [IssueReporting 2.0][august] finished a rename that was 2 years in the making, and nearly no one
-    noticed. That's a compliment!
+    noticed!
   * [Package traits][traitification] let you opt out of the parts of our libraries you don't need.
   * [Xcode 27 support][xcode-27] landed in our libraries soon after the first beta, starting with an
     IssueReporting fix in less than 24 hours.
@@ -334,10 +360,11 @@ which lets you write macros with much better error messages.
 
 ## Library evolution with package traits
 
-How do you prepare people for a major release without burying them in warnings? We
-[found an answer][tca-traits] in SwiftPM traits. Deprecations stay quiet by default, and when you
-are ready to migrate you flip on a trait to have the compiler point out everything that needs to
-change. If you maintain a library, we think you should steal this idea.
+In this [blog post][tca-traits] we show off a novel use of SwiftPM traits to prepare users for 
+upcoming major releases of libraries. Old APIs can be soft-deprecated so that they are documented 
+as deprecated, but do not cause loud warnings, and then when a trait is enabled the deprecations 
+become hard. This makes it possibles for users of libraries to update a large number of 
+deprecations slowly over time.
 
 [tca-traits]: /blog/posts/203-hard-deprecations-and-soft-landings-with-swiftpm-traits
 
@@ -351,9 +378,9 @@ _should_ compile but doesn't yet.
 
 # What's coming in 2027
 
-## Clocks, done right
+## Clocks, again!
 
-We have maintained [test clocks][swift-clocks] for years, and they have always had a dirty secret:
+We have maintained [test clocks][swift-clocks] for years, and they have always had a shortcoming:
 under the hood they yield a bunch of times and hope for the best. That makes tests slower than they
 should be, and every once in a while they fail for no good reason.
 
@@ -365,9 +392,8 @@ rebuild our clocks to be 100% deterministic, and we'll pick it right back up in 
 ## Beyond Basics: Ownership
 
 Isolation was only the first topic in "Beyond Basics." Next up is ownership: `consuming`,
-`borrowing`, `~Copyable`, and `~Escapable`. These features can seem like they are reserved for the
-authors of the standard library, but we think they have a lot to offer everyday code, and we are
-going to show you how.
+`borrowing`, `~Copyable`, and `~Escapable`. These features allow you to design APIs that force
+their correctness at the call site, rather than leaving that to documentation.
 
 ## ComposableArchitecture 2.0
 

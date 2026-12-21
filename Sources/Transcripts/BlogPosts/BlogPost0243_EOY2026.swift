@@ -4,7 +4,7 @@ extension BlogPost {
   public static let post0243_YearInReview2026 = Self(
     author: .pointfree,
     blurb: """
-      Point-Free year in review: 42 episodes, 3 new open source libraries, The Point-Free Way, Beta \
+      Point-Free year in review: 43 episodes, 3 new open source libraries, The Point-Free Way, Beta \
       Previews, Office Hours, and a whole lot of isolation. We are also offering 25% off your first \
       year of Point-Free to celebrate!
       """,
