@@ -1,4 +1,5 @@
 import Dependencies
+import Foundation
 import Models
 import PointFreeRouter
 import StyleguideV2
@@ -24,7 +25,7 @@ public struct GiftsV2: HTML {
       LazyVGrid(columns: [.desktop: [1, 1, 1]]) {
         HTMLForEach(Gifts.Plan.allCases) { plan in
           PricingLane(plan.laneTitle) {
-            Header(3) { "$\(plan.amount.rawValue / 100)" }
+            Header(3) { HTMLText(plan.formattedAmount) }
               .inlineStyle("font-size", "2rem")
               .inlineStyle("font-weight", "300")
             div { "one-time payment" }
@@ -97,9 +98,15 @@ extension Gifts.Plan {
     switch self {
     case .threeMonthsPro: "3 Months Pro"
     case .sixMonthsPro: "6 Months Pro"
-    case .yearlyPro: "1 Year Pro"
-    case .yearlyMax: "1 Year Max"
+    case .yearlyPro: "1 Year Pro (End-of-Year Sale)"
+    case .yearlyMax: "1 Year Max (End-of-Year Sale)"
     }
+  }
+
+  var formattedAmount: String {
+    let dollars = Double(amount.rawValue) / 100
+    return (currencyFormatter.string(from: NSNumber(value: dollars)) ?? "$\(dollars)")
+      .replacingOccurrences(of: ".00", with: "")
   }
 
   var duration: String {
@@ -129,8 +136,18 @@ extension Gifts.Plan {
       li { "Full Pro access for 6 months" }
     case .yearlyPro:
       li { "Full Pro access for 1 year" }
+      li { "25% off for our end-of-year sale" }
+        .color(.black)
+        .backgroundColor(.yellow)
+        .inlineStyle("margin", "-2px")
+        .inlineStyle("padding", "2px")
     case .yearlyMax:
       li { "Full Max access for 1 year" }
+      li { "25% off for our end-of-year sale" }
+        .color(.black)
+        .backgroundColor(.yellow)
+        .inlineStyle("margin", "-2px")
+        .inlineStyle("padding", "2px")
     }
     li { "All \(stats.allEpisodes) videos with transcripts" }
     if self == .yearlyMax {

@@ -259,5 +259,9 @@ extension BlogPost {
     .post0240_CyberMonday,
     .post0241_compilationTestingRelease,
     .post0242_compilationTestingCaseStudies,
+    .post0243_YearInReview2026,
+    .post0244_EndOfYearSale,
+    .post0245_EndOfYearSale,
+    .post0246_EndOfYearSale,
   ]
 }

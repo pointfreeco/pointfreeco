@@ -124,7 +124,7 @@ private func redeemGift(
             )
           ),
           quantity: 1,
-          coupon: nil
+          coupon: gift.monthsFree < 12 ? nil : "eoy-2026"
         )
       _ =
         try await database.createSubscription(
