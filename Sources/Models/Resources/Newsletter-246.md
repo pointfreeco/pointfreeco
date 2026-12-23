@@ -1,6 +1,5 @@
-Happy New Year's Eve! Our end-of-year sale is wrapping up soon, and this is the last email we'll send
-about it. If one of your resolutions is to get better at Swift, you can still save
-[25% on the first year][eoy-discount] of Point-Free:
+Our end-of-year sale is on! Save [25% on the first year][eoy-discount] of a new Point-Free
+membership:
 
 [eoy-discount]: /discounts/eoy-2026
 
@@ -8,30 +7,34 @@ about it. If one of your resolutions is to get better at Swift, you can still sa
   Save 25% on Point-Free
 }
 
-Here's some of what we have planned for 2027:
+You probably know us for our videos, and you will get instant access to all 390+ of them. But there's
+a lot more to a membership these days:
 
-  * **Clocks**: We'll finish rebuilding our test clocks from scratch so that you can test timers,
-    debouncing, and timeouts instantly, and get the same result every single time. The
-    [first episode][clocks-episode] is already out.
+  * **[The Point-Free Way](/the-way)**: Skill documents that teach Claude, Codex, Gemini, and other
+    AI tools how to use our libraries and write code that is easy to test. We update them
+    constantly.
 
-  * **Ownership**: The next topic in our "[Beyond Basics](/collections/beyond-basics)" collection.
-    We'll show how `~Copyable` and `~Escapable` types can be useful in everyday code.
+  * **[Search](/search)**: Search every word of every episode, including the code, and jump straight
+    to the moment we said or typed it.
 
-  * **ComposableArchitecture 2.0**: The biggest release in the library's history. It's available to
-    [Point-Free Max][eoy-discount-max] members today, and to everyone once it's ready.
+  * **Code samples and transcripts**: Every episode comes with a full transcript and the code we
+    wrote, so you can follow along at your own pace.
 
-  * **A new SQLite driver**: Built with everything we know about isolation and ownership, and with
-    testing and debugging in mind from the start.
+And if you want to get closer to our open source work, [Point-Free Max][eoy-discount-max] comes with
+all of that, plus:
 
-You will also get instant access to all 390+ episodes we have released so far, and
-[The Point-Free Way](/the-way) for your AI tools. For the full story, see our
-[2026 year-in-review][year-in-review].
+  * **[Beta Previews](/beta-previews)**: Early access to our libraries, including
+    ComposableArchitecture 2.0, which you can start using today.
 
-[clocks-episode]: /episodes/ep390-designing-for-isolation-3-clocks
+  * **[Office Hours](/office-hours)**: Livestreams just for Max members. Submit your questions, vote
+    on your favorites, and we'll answer them live.
+
 [eoy-discount-max]: /discounts/eoy-2026?plan=max
-[year-in-review]: /blog/posts/243-2026-year-in-review
 
-Thank you for all of your support this year, and we'll see you in 2027! 🥳
+Your membership also supports our open source libraries. This year that meant 3 new libraries and
+more than 160 releases, which you can read all about in our [2026 year-in-review][year-in-review].
+
+[year-in-review]: /blog/posts/243-2026-year-in-review
 
 @Button(/discounts/eoy-2026?billing=yearly&plan=max) {
   Save 25% on Point-Free Max

@@ -263,5 +263,6 @@ extension BlogPost {
     .post0244_EndOfYearSale,
     .post0245_EndOfYearSale,
     .post0246_EndOfYearSale,
+    .post0247_EndOfYearSale,
   ]
 }
