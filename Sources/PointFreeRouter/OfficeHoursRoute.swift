@@ -35,7 +35,7 @@ struct OfficeHoursRouter: ParserPrinter {
   }
 
   var body: some Router<OfficeHoursRoute> {
-    OneOf(output: OfficeHoursRoute.self) {
+    OneOf {
       Route(.case(\.submitQuestion)) {
         Method.post
         Path { "questions" }

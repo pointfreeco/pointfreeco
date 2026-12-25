@@ -88,7 +88,7 @@ public enum Gifts: Equatable {
 
 struct GiftsRouter: ParserPrinter {
   var body: some Router<Gifts> {
-    OneOf(output: Gifts.self) {
+    OneOf {
       Route(.case(\.index))
 
       Route(.case(\.create)) {

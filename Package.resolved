@@ -1,5 +1,5 @@
 {
-  "originHash" : "93cf37facf68b9355f035d2198a349121aa950a636509391309b3e77a9fde396",
+  "originHash" : "810610d5dead3b320048a96c4600b1387ae94b597e1d7373e847169f882e72ee",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -322,7 +322,7 @@
       "location" : "https://github.com/pointfreeco/swift-parsing",
       "state" : {
         "branch" : "unlabeled-values",
-        "revision" : "440d0122b48c5ce5fd81f3365db4a639ddafe7fe"
+        "revision" : "0b238f230210721c2eb0a791302c2f475dedb504"
       }
     },
     {
@@ -393,8 +393,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-url-routing",
       "state" : {
-        "revision" : "40c7b325bd60f37cf8c200992af4177b548d5c3d",
-        "version" : "0.7.0"
+        "branch" : "unlabeled-values",
+        "revision" : "057adebebd7aca42c3d9e35246ade01293fbae64"
       }
     },
     {

@@ -12,7 +12,7 @@ public enum TeamInviteCode: Equatable {
 
 struct JoinRouter: ParserPrinter {
   var body: some Router<TeamInviteCode> {
-    OneOf(output: TeamInviteCode.self) {
+    OneOf {
       Route(.case(\.confirm)) {
         Path {
           Parse(.string.representing(Subscription.TeamInviteCode.self))
